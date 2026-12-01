@@ -38,8 +38,11 @@
 # a time -- a second task_id is refused BUSY. A paused task is still RUNNING.
 #
 # ERROR is LATCHED and has more than one cause by design; RobotState.state_message
-# says which. Today the one cause is a task that ended FAILED (EndTask). A fault
-# reported by syncai_driver_manager is to be the second. While it holds, EVERY
+# says which. Two causes: a task that ended FAILED (EndTask), and the robot's
+# own controller reporting an emergency stop or a PROTECTION fault
+# (DriverStatus, from syncai_driver_manager), whose code the message carries.
+# The second holds for as long as the controller reports it: SetRobotState is
+# refused FAULT_ACTIVE until it is gone. While ERROR holds, EVERY
 # task is refused (BeginTask ERROR_LATCHED), and nothing but an operator's
 # SetRobotState releases it: a failure nobody has looked at must not be followed
 # by the next schedule driving into the same thing. A task refused by BeginTask

@@ -19,6 +19,7 @@ syncai_backend ──StartMapping / ResumeMapping / SaveMaps / ResetMapping─�
 syncai_backend ◄──MappingStatus──────────────────────────── syncai_mapping (pgo_node)
 syncai_backend ──Relocalize / IsValid / AutoLocalize / ResetOdometry──► syncai_localizer (localizer_node) ──ResetLIO──► syncai_pointlio
 syncai_localizer (localizer_node) ──LocalizationStatus──► syncai_robot_state   (facts only: converged? which estimate?)
+syncai_driver_manager ──DriverStatus──► syncai_robot_state                    (facts only: e-stop? which fault codes?)
 syncai_backend ──BeginTask / EndTask / SetRobotState──► syncai_robot_state     (the robot's state machine, and the judge of a task's start)
 syncai_backend ──NavigateToGoal────────────► syncai_task_runner   (the MOVE step, once it migrates off nav2_msgs/NavigateToPose;
                                                                    a CHARGE step is the same action with behavior_tree = charge.xml)
@@ -139,9 +140,12 @@ IDLE ──map switch / new guess / SetRobotState(UNINITIALIZED)──► UNINIT
   a map switch; that reading survives as `localization_valid`.
 - `RUNNING` — a task `BeginTask` accepted and `EndTask` has not closed. One at
   a time.
-- `ERROR` — **latched**: a task ended `FAILED` (a driver fault is to be the
-  second cause). Every task is refused until an operator's `SetRobotState`.
-  `state_message` says what failed.
+- `ERROR` — **latched**, with two causes: a task ended `FAILED`, or the robot's
+  own controller reported an emergency stop or a `PROTECTION` fault
+  (`DriverStatus`). Every task is refused until an operator's `SetRobotState`,
+  which is itself refused `FAULT_ACTIVE` while the controller still reports
+  the fault. `state_message` says what failed, a controller fault with its
+  code.
 - `CHARGING` — the charger delivers more than the robot draws
   (`RobotStatus.msg`). Display only.
 - `WARNING` — battery below 20%, with hysteresis (clears above 25%). Display
@@ -171,6 +175,27 @@ The localizer judges nothing and holds no "confirmed" flag: a confirmation is
 change of the estimate withdraws it without an event to miss. The epoch is
 seeded from the wall clock at start-up — a counter from zero reaches the same
 value on every boot, and a confirmation would survive a restarted localizer.
+
+### DriverStatus
+
+What the robot's own controller says about itself, from
+`syncai_driver_manager` on the relative topic `driver_status`
+(`<robot_id>/driver_status`), **RELIABLE + TRANSIENT_LOCAL depth 1**, sent on
+a change only. Its one consumer is `syncai_robot_state`. Lynx M20 only today.
+
+```
+builtin_interfaces/Time stamp
+bool   link_alive          # the controller's reports are arriving
+int32  motion_state        # the controller's own number ...
+string motion_state_name   # ... and its name
+bool   soft_estop
+bool   hard_estop
+DriverFault[] faults       # code, component, severity (WARNING / PROTECTION), name
+```
+
+`driver_manager` judges nothing: `syncai_robot_state` latches `ERROR` on an
+emergency stop or a `PROTECTION` fault. An M20's soft emergency stop lasts 3 s
+before the robot goes idle by itself, which is why the reader latches it.
 
 ### Wifi
 
