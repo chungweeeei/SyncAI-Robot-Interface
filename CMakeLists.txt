@@ -18,6 +18,8 @@ find_package(geometry_msgs REQUIRED)
 find_package(nav_msgs REQUIRED)
 
 rosidl_generate_interfaces(${PROJECT_NAME}
+  "msg/DriverFault.msg"
+  "msg/DriverStatus.msg"
   "msg/IMUState.msg"
   "msg/LocalizationStatus.msg"
   "msg/MappingStatus.msg"

@@ -15,7 +15,9 @@
 #          switch or a new guess withdraws it (LocalizationStatus.pose_epoch).
 #   state: RobotStatus.UNINITIALIZED  withdraw the confirmation. Never refused.
 #
-# Either one also releases a latched ERROR, and clears a task the robot still
+# Either one is refused FAULT_ACTIVE while the robot's own controller still
+# reports the fault that latched ERROR (DriverStatus: an emergency stop, a
+# PROTECTION fault). Otherwise either one also releases a latched ERROR, and clears a task the robot still
 # counts as running. The second is the recovery for a workflow terminated from
 # outside, whose end_task never comes -- which is why this service does NOT
 # refuse while a task runs. The caller does: the backend answers 409 while its
@@ -30,6 +32,9 @@ uint8 NONE           = 0
 # from at all (the mapping session runs no localizer).
 uint8 NOT_CONVERGED  = 1
 uint8 INVALID_TARGET = 2
+# The controller still reports an emergency stop or a PROTECTION fault: there
+# is nothing to release yet. `message` names it.
+uint8 FAULT_ACTIVE   = 3
 
 bool success
 uint8 code
