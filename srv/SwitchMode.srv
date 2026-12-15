@@ -4,7 +4,9 @@
 # up config/sessions/start_mapping.yaml (syncai_pointlio + syncai_mapping), and
 # CALIBRATION brings up config/sessions/calib_lidar_camera.yaml (bringup with
 # the livox driver on PointCloud2, plus the camera feeder) for recording
-# lidar-camera calibration bags. Every switch kills whichever session is up.
+# lidar-camera calibration bags, and MAINTENANCE brings up
+# config/sessions/maintenance.yaml (bringup + driver_manager only). Every
+# switch kills whichever session is up.
 #
 # Served by syncai_sys_manager on the relative name `switch_mode`, so it lands on
 # <robot_id>/switch_mode. This restarts most of the stack — it is not a cheap
@@ -14,9 +16,6 @@
 # CALIBRATION),
 # reused rather than redeclared here so RobotState.mode and this request speak
 # the same vocabulary.
-#
-# MAINTENANCE is REJECTED: there is no session spec for it. It is what get_mode
-# reports when no session is running at all, not a mode you can switch into.
 #
 # Asking for the mode that is already live is a no-op that reports success —
 # rebuilding would tear down a working stack (and, in MANUAL, lose an unsaved

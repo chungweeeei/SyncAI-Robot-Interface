@@ -11,8 +11,8 @@
 #
 # The mode is not a request field: it is whatever get_mode would report, derived
 # from which session byobu has, so the request is empty. In practice that makes
-# it AUTO only. Refused (success false, nothing touched) when:
-#   - no session is running (MAINTENANCE) — there is nothing to restart; use
+# it AUTO or MAINTENANCE. Refused (success false, nothing touched) when:
+#   - no session is running — there is nothing to restart; use
 #     switch_mode to bring a mode up;
 #   - both sessions are running — which one to keep is ambiguous; switch_mode is
 #     the cleanup for that state;
@@ -26,6 +26,6 @@ bool success
 string message
 # The mode and byobu session that are live after the call — what was rebuilt on
 # success, what was left alone on a refusal. mode values are RobotMode's
-# constants; session is empty in MAINTENANCE.
+# constants; session is empty when no session is running.
 uint8 mode
 string session

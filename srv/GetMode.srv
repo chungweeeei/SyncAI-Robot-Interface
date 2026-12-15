@@ -10,15 +10,16 @@
 #
 # mode values are defined as constants in RobotMode (MAINTENANCE/MANUAL/AUTO/
 # CALIBRATION).
-# MAINTENANCE means no session is running at all — the stack is down.
+# MAINTENANCE is the maintenance session (bringup + driver_manager), or no
+# session at all — the stack is down; `session` tells the two apart.
 #
 # success is false only when the answer is ambiguous, i.e. more than one mode's
 # session exists at once (possible only if they were built by hand;
 # switch_mode always kills every known session before building one). `mode` then
 # holds the first match and `message` names both.
 #
-# session is the byobu session name backing the reported mode, empty in
-# MAINTENANCE. Useful for `byobu attach -t <session>`.
+# session is the byobu session name backing the reported mode, empty when no
+# session is running. Useful for `byobu attach -t <session>`.
 ---
 bool success
 string message
