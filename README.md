@@ -366,8 +366,9 @@ Notes:
   `POST /api/v1/localization/auto` (2026-10-15), with a 40 s client timeout.
 - **`RestartMode` restarts the live mode's session.** `SwitchMode` to the live
   mode is a no-op, so this is the only way to restart a wedged stack. Refused
-  in MAINTENANCE, with both sessions up, and **always** in MANUAL (`pgo_node`
-  may hold an unsaved map) — so in practice it restarts AUTO only. The backend
+  with no session up, with both sessions up, and **always** in MANUAL
+  (`pgo_node` may hold an unsaved map) — so in practice it restarts AUTO or
+  MAINTENANCE. The backend
   does not call it yet.
 
 Convention: callers check `success` and surface `message` verbatim (e.g. a
