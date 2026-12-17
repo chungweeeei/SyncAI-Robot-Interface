@@ -28,6 +28,8 @@ syncai_task_runner ──ComputePathToPose / ComputePathThroughPoses──► sy
 syncai_task_runner ──TrackPose──────────────► syncai_controller (controller_server; the charge tree's last metre, following a pose stream)
 syncai_task_runner ──SetMotionKey───────────► syncai_driver_manager (the charge tree's gait switch)
 syncai_task_runner ──DetectLandmark─────────► syncai_landmark_detection (landmark_detector; from the charge tree's DetectLandmark BT node)
+syncai_robot_state ──FleetRobotState──► syncai_dds_bridge ──► the other robots' /robot_state (syncai_global_planner)
+syncai_global_planner ──PeerIntent──► syncai_dds_bridge ──► the other robots' peer/heard (syncai_global_planner)
 ```
 
 ## This repository
@@ -100,6 +102,15 @@ here must not add one there.
 
 `RobotState` stays on a per-robot relative topic: one DDS domain hosts several
 robots, so a shared absolute `/robot_state` would interleave them.
+
+`FleetRobotState` (2026-12) is the part of it the other robots get, without
+motors, wifi or the gait controller: `syncai_robot_state` publishes it on
+`fleet/robot_state`, `syncai_dds_bridge` sends it to the fleet's domain as
+`/robot_state`, and on every other robot it comes out on the absolute
+`/robot_state`, which holds the **other** robots' only. `PeerIntent` is where
+a robot with a route is going, from Octo3D's `peer/intent` to the others'
+`peer/heard`. Both put `version` first: Humble has no type hash, so a robot
+built on another layout reads garbage, and the fleet is upgraded together.
 
 | Message | Fields | Notes |
 |---|---|---|
